@@ -1,0 +1,46 @@
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment Variables & Secrets (Protects your SUPADATA_API_KEY and DATABASE_URL)
+.env
+.env.*
+!.env.example
+
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Packaging & Distribution (Matches your src/vidmentor setup)
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+
+# Local Databases (If you use SQLite for local testing)
+*.db
+*.sqlite
+*.sqlite3
+
+# Testing & Type Checking Caches
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS Specific Files (Windows / macOS)
+Thumbs.db
+desktop.ini
+.DS_Store
