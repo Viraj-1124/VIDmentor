@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     database_url: str
     supadata_api_key: str
 
-    supadata_model: Literal[
+    supadata_mode: Literal[
         "native",
         "auto",
         "generate"
