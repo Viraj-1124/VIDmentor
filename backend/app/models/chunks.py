@@ -74,7 +74,7 @@ class TranscriptChunk(Base):
     )
 
     embedding: Mapped[list[float]] = mapped_column(
-        Vector(768),
+        Vector(1024),
         nullable=False
     )
 

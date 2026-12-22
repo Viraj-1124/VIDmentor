@@ -1,131 +1,154 @@
-import numpy as np
 import time
 
-from google import genai
-from google.genai import types, errors
+import httpx
+import numpy as np
 
 from app.core.config import settings
+
 
 class EmbeddingError(Exception):
     pass
 
+
 class EmbeddingService:
 
     def __init__(self):
-        self.client = genai.Client(
-            api_key=settings.gemini_api_key,
-            http_options=types.HttpOptions(
-                timeout=60000
-            )
-        )
 
         self.model = settings.embedding_model
+
         self.dimension = settings.embedding_dimension
 
+        self.client = httpx.Client(
+            base_url=settings.ollama_base_url,
+            timeout=settings.ollama_timeout
+        )
+
     def close(self):
+
         self.client.close()
 
     def _normalize(
-            self,
-            values: list[float]
+        self,
+        values: list[float]
     ) -> list[float]:
+
         vector = np.asarray(
             values,
             dtype=np.float32
         )
 
         if vector.shape != (self.dimension,):
+
             raise EmbeddingError(
-                "Unexpected embedding dimenstion"
+                f"Expected {self.dimension} dimensions, "
+                f"received shape {vector.shape}"
             )
 
         if not np.all(np.isfinite(vector)):
+
             raise EmbeddingError(
                 "Embedding contains invalid values"
             )
 
         norm = np.linalg.norm(vector)
 
-        if norm == 0:
+        if norm == 0 or not np.isfinite(norm):
+
             raise EmbeddingError(
-                "Received zero-length embedding"
+                "Invalid embedding norm"
             )
 
         return (vector / norm).tolist()
 
     def _embed(
-            self,
-            texts: list[str],
-            task_type: str
+        self,
+        texts: list[str]
     ) -> list[list[float]]:
+
         if not texts:
             return []
 
         if any(not text.strip() for text in texts):
+
             raise EmbeddingError(
                 "Cannot embed empty text"
             )
 
-        max_retries = 3
+        payload = {
+            "model": self.model,
+            "input": texts,
+            "truncate": False,
+            "keep_alive": "10m"
+        }
 
-        for attempt in range(max_retries):
+        max_attempts = 3
+
+        for attempt in range(max_attempts):
+
             try:
-                response = self.client.models.embed_content(
-                    model=self.model,
-                    contents=texts,
-                    config=types.EmbedContentConfig(
-                        task_type=task_type,
-                        output_dimensionality=self.dimension
-                    )
+
+                response = self.client.post(
+                    "/api/embed",
+                    json=payload
                 )
 
-                if not response.embeddings:
+                response.raise_for_status()
+
+                data = response.json()
+
+                embeddings = data.get("embeddings")
+
+                if not isinstance(embeddings, list):
+
                     raise EmbeddingError(
-                        "No embeddings returned"
+                        "No valid embeddings returned"
                     )
 
-                if len(response.embeddings) != len(texts):
+                if len(embeddings) != len(texts):
+
                     raise EmbeddingError(
                         "Embedding count mismatch"
                     )
 
-                vectors = []
+                return [
+                    self._normalize(vector)
+                    for vector in embeddings
+                ]
 
-                for embedding in response.embeddings:
+            except httpx.HTTPStatusError as exc:
 
-                    if not embedding.values:
-                        raise EmbeddingError(
-                            "Empty embedding returned"
-                        )
-                    
-                    vectors.append(
-                        self._normalize(
-                            embedding.values
-                        )
-                    )
+                status_code = exc.response.status_code
 
-                return vectors
-
-            except errors.APIError as exc:
-
-                code = getattr(exc, "code", None)
-
-                retryable = code in {
+                retryable = status_code in {
                     429, 500, 502, 503, 504
                 }
 
                 if (
                     not retryable
-                    or attempt == max_retries - 1
+                    or attempt == max_attempts - 1
                 ):
+
                     raise EmbeddingError(
-                        f"Gemini embedding request failed "
-                        f"(status: {code})"
+                        f"Ollama returned HTTP {status_code}: "
+                        f"{exc.response.text[:300]}"
                     ) from exc
 
-                wait_time = 2 ** attempt
+            except httpx.RequestError as exc:
 
-                time.sleep(wait_time)
+                if attempt == max_attempts - 1:
+
+                    raise EmbeddingError(
+                        "Unable to connect to Ollama "
+                        "or embedding request timed out"
+                    ) from exc
+
+            except (ValueError, TypeError) as exc:
+
+                raise EmbeddingError(
+                    "Invalid embedding response"
+                ) from exc
+
+            time.sleep(2 ** attempt)
 
         raise EmbeddingError(
             "Embedding generation failed"
@@ -136,20 +159,11 @@ class EmbeddingService:
         texts: list[str]
     ) -> list[list[float]]:
 
-        return self._embed(
-            texts=texts,
-            task_type="RETRIEVAL_DOCUMENT"
-        )
-
+        return self._embed(texts)
 
     def embed_query(
         self,
         query: str
     ) -> list[float]:
-
-        embeddings = self._embed(
-            texts=[query],
-            task_type="RETRIEVAL_QUERY"
-        )
-
+        embeddings = self._embed([query])
         return embeddings[0]
