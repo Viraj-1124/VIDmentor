@@ -25,7 +25,9 @@ from app.db.base import Base
 from app.models import (
     Video,
     Transcript,
-    ProcessingJob
+    ProcessingJob,
+    TranscriptChunk,
+    KnowledgeIndex
 )
 
 
