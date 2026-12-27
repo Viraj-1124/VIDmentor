@@ -7,6 +7,8 @@ from sqlalchemy import (
     Text,
     ForeignKey,
     DateTime,
+    Index,
+    literal_column,
     UniqueConstraint,
     func
 )
@@ -82,3 +84,12 @@ class TranscriptChunk(Base):
         DateTime(timezone=True),
         server_default=func.now()
     )
+
+Index(
+    "ix_transcript_chunks_fts",
+    func.to_tsvector(
+        literal_column("'simple'::regconfig"),
+        TranscriptChunk.text
+    ),
+    postgresql_using="gin"
+)

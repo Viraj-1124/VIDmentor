@@ -62,4 +62,18 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
+    # Phase 3: Advanced retrieval
+
+    rrf_k: int = Field(default=60, ge=1)
+
+    reranker_model: str = (
+        "cross-encoder/ms-marco-MiniLM-L6-v2"
+    )
+
+    reranker_batch_size: int = Field(
+        default=4,
+        ge=1,
+        le=16
+    )
+
 settings = Settings()
