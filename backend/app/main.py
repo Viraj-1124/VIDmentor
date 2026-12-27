@@ -4,6 +4,8 @@ from app.api.videos import router as videos_router
 
 from app.api.knowledge import router as knowledge_router
 
+from app.api.advanced_retrieval import router as advanced_retrieval_router
+
 
 app = FastAPI(
     title="VidMentor",
@@ -11,7 +13,7 @@ app = FastAPI(
         "RAG-based AI teaching assistant "
         "for video learning"
     ),
-    version="0.2.0"
+    version="0.3.0"
 )
 
 
@@ -23,6 +25,11 @@ app.include_router(
 
 app.include_router(
     knowledge_router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    advanced_retrieval_router,
     prefix="/api/v1"
 )
 
