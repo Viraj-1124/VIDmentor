@@ -8,6 +8,8 @@ from app.api.advanced_retrieval import router as advanced_retrieval_router
 
 from app.api.chat import router as chat_router
 
+from app.api.learning import router as learning_router
+
 app = FastAPI(
     title="VidMentor",
     description=(
@@ -36,6 +38,11 @@ app.include_router(
 
 app.include_router(
     chat_router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    learning_router,
     prefix="/api/v1"
 )
 

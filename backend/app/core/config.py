@@ -77,7 +77,7 @@ class Settings(BaseSettings):
         le=16
     )
 
-    # Phase 4: DeepSeek configuration
+    # DeepSeek configuration
     deepseek_api_key: SecretStr | None = None
 
     deepseek_model: str = "deepseek-flash"
@@ -106,6 +106,32 @@ class Settings(BaseSettings):
         default=6,
         ge=0,
         le=20
+    )
+
+    # Learning intelligence
+
+    learning_batch_tokens: int = Field(
+        default=2400,
+        ge=800,
+        le=6000
+    )
+
+    learning_max_batches: int = Field(
+        default=4,
+        ge=1,
+        le=8
+    )
+
+    learning_map_max_tokens: int = Field(
+        default=1000,
+        ge=256,
+        le=2000
+    )
+
+    learning_output_max_tokens: int = Field(
+        default=2500,
+        ge=512,
+        le=4096
     )
 
 settings = Settings()

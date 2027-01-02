@@ -6,6 +6,8 @@ from app.models.chunks import TranscriptChunk
 from app.models.knowledge_index import KnowledgeIndex
 
 from app.models.chat import ChatConversation, ChatMessage
+from app.models.learning import LearningArtifact,QuizAttempt
+
 
 
 __all__ = [
@@ -15,5 +17,7 @@ __all__ = [
     "TranscriptChunk",
     "KnowledgeIndex",
     "ChatConversation",
-    "ChatMessage"
+    "ChatMessage",
+    "LearningArtifact",
+    "QuizAttempt"
 ]
