@@ -1,11 +1,12 @@
 from typing import Literal
 
 from pydantic import Field, model_validator
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    # Phase 1 configuration
+    # configuration
     database_url: str
     supadata_api_key: str
 
@@ -62,7 +63,7 @@ class Settings(BaseSettings):
         extra="ignore"
     )
 
-    # Phase 3: Advanced retrieval
+    # Advanced retrieval
 
     rrf_k: int = Field(default=60, ge=1)
 
@@ -74,6 +75,37 @@ class Settings(BaseSettings):
         default=4,
         ge=1,
         le=16
+    )
+
+    # Phase 4: DeepSeek configuration
+    deepseek_api_key: SecretStr | None = None
+
+    deepseek_model: str = "deepseek-flash"
+
+    deepseek_timeout: int = Field(
+        default=90,
+        ge=10,
+        le=180
+    )
+
+    deepseek_max_tokens: int = Field(
+        default=1000,
+        ge=128,
+        le=4096
+    )
+
+    # RAG configuration
+
+    rag_context_tokens: int = Field(
+        default=1500,
+        ge=400,
+        le=8000
+    )
+
+    rag_history_messages: int = Field(
+        default=6,
+        ge=0,
+        le=20
     )
 
 settings = Settings()

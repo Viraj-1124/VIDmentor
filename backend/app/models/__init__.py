@@ -5,10 +5,15 @@ from app.models.processing_job import ProcessingJob
 from app.models.chunks import TranscriptChunk
 from app.models.knowledge_index import KnowledgeIndex
 
+from app.models.chat import ChatConversation, ChatMessage
+
+
 __all__ = [
     "Video",
     "Transcript",
     "ProcessingJob",
     "TranscriptChunk",
-    "KnowledgeIndex"
+    "KnowledgeIndex",
+    "ChatConversation",
+    "ChatMessage"
 ]

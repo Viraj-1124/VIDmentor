@@ -6,6 +6,7 @@ from app.api.knowledge import router as knowledge_router
 
 from app.api.advanced_retrieval import router as advanced_retrieval_router
 
+from app.api.chat import router as chat_router
 
 app = FastAPI(
     title="VidMentor",
@@ -33,6 +34,10 @@ app.include_router(
     prefix="/api/v1"
 )
 
+app.include_router(
+    chat_router,
+    prefix="/api/v1"
+)
 
 @app.get("/health")
 def health():
